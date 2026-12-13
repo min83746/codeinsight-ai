@@ -1,0 +1,28 @@
+name: CI                      # label shown in the Actions tab
+on: 
+  push:                       # on push to main
+    branches: [main]
+  pull_request:               # every pull request
+permissions:
+  contents: read
+jobs:
+  test:                       # a job named "test"
+    runs-on: ubuntu-24.04     # which machine type
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend   # run commands from backend/
+    steps:
+      - uses: actions/checkout@v4    # download your repo onto the runner
+        with:
+          persist-credentials: false     
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"     # match your machine
+      - run: pip install -r requirements.txt
+      - name: Record environment
+        run: |
+          python --version
+          pip --version
+          pip freeze
+      - run: pytest
